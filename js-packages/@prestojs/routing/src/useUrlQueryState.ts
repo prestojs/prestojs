@@ -1,7 +1,7 @@
 // @flow
 import isEqual from 'lodash/isEqual';
 import pickBy from 'lodash/pickBy';
-import qs from 'query-string';
+import { parseQueryString, stringifyQueryString } from '@prestojs/util';
 import { useCallback, useEffect, useMemo, useReducer, useRef } from 'react';
 
 type Decode = (value: string, paramName: string) => any;
@@ -420,7 +420,7 @@ export default function useUrlQueryState(
     const previousStateRef = useRef<Record<string, any>>();
 
     if (pendingInitialState.current && typeof pendingInitialState.current === 'object') {
-        if (isEqual(qs.parse(search), pendingInitialState.current)) {
+        if (isEqual(parseQueryString(search), pendingInitialState.current)) {
             pendingInitialState.current = false;
         }
     }
@@ -463,7 +463,7 @@ export default function useUrlQueryState(
             return;
         }
         hasRunAddMissingKeysEffect.current = true;
-        const query = qs.parse(search);
+        const query = parseQueryString(search);
         const missingKeys = Object.keys(initialState).filter(key => {
             // Exclude invalid keys
             if (
@@ -479,7 +479,7 @@ export default function useUrlQueryState(
                 ...buildQueryForUrl(initialState, prefix, params, missingKeys),
                 ...query,
             };
-            replaceUrl(`${pathname}?${qs.stringify(nextQuery)}`);
+            replaceUrl(`${pathname}?${stringifyQueryString(nextQuery)}`);
             pendingInitialState.current = nextQuery;
         } else {
             pendingInitialState.current = false;
@@ -499,11 +499,11 @@ export default function useUrlQueryState(
         if (prefixCache.current === prefix) {
             return;
         }
-        const query = qs.parse(search);
+        const query = parseQueryString(search);
         const existingQuery = buildQueryForState(query, prefixCache.current, params);
         const keys = Object.keys(query).filter(key => key.startsWith(prefixCache.current));
         replaceUrl(
-            `${pathname}?${qs.stringify({
+            `${pathname}?${stringifyQueryString({
                 ...pickWithoutKeys(query, keys),
                 ...buildQueryForUrl(existingQuery, prefix, params),
             })}`
@@ -518,7 +518,10 @@ export default function useUrlQueryState(
             // Assign pending first so that current query state in URL overrides any conflicts
             Object.assign(state, initialStateRef.current);
         }
-        Object.assign(state, buildQueryForState(qs.parse(search), prefix, params, controlledKeys));
+        Object.assign(
+            state,
+            buildQueryForState(parseQueryString(search), prefix, params, controlledKeys)
+        );
         // If state hasn't changed return the same object
         if (previousStateRef.current && isEqual(previousStateRef.current, state)) {
             return previousStateRef.current;
@@ -533,7 +536,7 @@ export default function useUrlQueryState(
     // state value.
     const setUrlState = useCallback(
         (nextQuery: {}) => {
-            const query = qs.parse(search);
+            const query = parseQueryString(search);
             if (typeof nextQuery === 'function') {
                 nextQuery = nextQuery(unPrefixedQueryObject);
             }
@@ -564,7 +567,7 @@ export default function useUrlQueryState(
                 ...buildQueryForUrl(nextQuery, prefix, params, controlledKeys),
             };
             if (!isEqual(finalQuery, query)) {
-                replaceUrl(`${pathname}?${qs.stringify(finalQuery)}`);
+                replaceUrl(`${pathname}?${stringifyQueryString(finalQuery)}`);
             }
         },
         [search, controlledKeys, prefix, params, unPrefixedQueryObject, replaceUrl, pathname]

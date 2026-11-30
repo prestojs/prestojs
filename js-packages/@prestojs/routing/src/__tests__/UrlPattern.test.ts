@@ -38,3 +38,28 @@ test('should support query', () => {
         '/test/bob/?a=1&b=2'
     );
 });
+
+test('should encode query values', () => {
+    const urlPattern = new UrlPattern('/test/:name/');
+    // Keys are sorted
+    expect(urlPattern.resolve({ name: 'bob' }, { query: { z: 1, a: 2 } })).toBe(
+        '/test/bob/?a=2&z=1'
+    );
+    // Arrays become repeated keys
+    expect(urlPattern.resolve({ name: 'bob' }, { query: { ids: [3, 1, 2] } })).toBe(
+        '/test/bob/?ids=3&ids=1&ids=2'
+    );
+    // null gives a bare key, undefined is omitted, empty string retained
+    expect(urlPattern.resolve({ name: 'bob' }, { query: { a: null, b: undefined, c: '' } })).toBe(
+        '/test/bob/?a&c='
+    );
+    // Special characters are strictly encoded
+    expect(urlPattern.resolve({ name: 'bob' }, { query: { q: "a b&c=d+e!'()*/?#é" } })).toBe(
+        '/test/bob/?q=a%20b%26c%3Dd%2Be%21%27%28%29%2A%2F%3F%23%C3%A9'
+    );
+    expect(urlPattern.resolve({ name: 'bob' }, { query: { 'a key': true } })).toBe(
+        '/test/bob/?a%20key=true'
+    );
+    // Query with only undefined values still adds a '?' (existing behaviour)
+    expect(urlPattern.resolve({ name: 'bob' }, { query: { a: undefined } })).toBe('/test/bob/?');
+});

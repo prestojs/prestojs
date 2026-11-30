@@ -19,15 +19,16 @@
     "clean": "rm -rf ./build && rm -rf tsconfig.tsbuildinfo"
   },
   "peerDependencies": {
+    "@prestojs/util": "*",
     "react": ">= 16.12.0 < 19",
     "react-dom": ">= 16.12.0 < 19"
   },
   "dependencies": {
-    "lodash": "^4.17.15",
-    "path-to-regexp": "^6.1.0",
-    "query-string": "^6.13.1"
+    "lodash": "^4.17.21",
+    "path-to-regexp": "^6.3.0"
   },
   "devDependencies": {
+    "@prestojs/util": "*",
     "@testing-library/react-hooks": "^8.0.0",
     "jest-diff": "^25.1.0",
     "react": "^18.2.0",

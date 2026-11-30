@@ -10,7 +10,7 @@ import {
 import { CharField, NumberField, viewModelFactory } from '@prestojs/viewmodel';
 import { FetchMock } from 'jest-fetch-mock';
 import { renderHook } from 'presto-testing-library';
-import qs from 'query-string';
+import { parseQueryString } from '@prestojs/util';
 import { useState } from 'react';
 import { act } from 'react-test-renderer';
 import detectBadPaginationMiddleware from '../detectBadPaginationMiddleware';
@@ -61,7 +61,7 @@ test.each`
         });
 
         fetchMock.mockResponse(request => {
-            const query = qs.parse(request.url.split('?')[1] || '');
+            const query = parseQueryString(request.url.split('?')[1] || '');
             let data;
             let pageSize = 5;
             if (paginatorClass === PageNumberPaginator || paginatorClass === InferredPaginator) {

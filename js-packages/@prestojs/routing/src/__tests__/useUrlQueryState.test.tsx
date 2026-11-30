@@ -1,6 +1,6 @@
 import diff from 'jest-diff';
 import { act, render, renderHook, RenderHookResult, waitFor } from 'presto-testing-library';
-import qs from 'query-string';
+import { parseQueryString } from '@prestojs/util';
 import React, { useEffect, useState } from 'react';
 import useUrlQueryState from '../useUrlQueryState';
 
@@ -15,7 +15,8 @@ declare global {
 
 expect.extend({
     queryStateEquals(params, expected) {
-        const received = typeof params == 'string' ? qs.parse(params) : params.result.current[0];
+        const received =
+            typeof params == 'string' ? parseQueryString(params) : params.result.current[0];
         const pass = this.equals(received, expected);
         const message = pass
             ? (): string =>
@@ -283,6 +284,46 @@ test('useUrlQueryState should retain null values', () => {
     expect(hookStatus).queryStateEquals({ q: '1' });
     act(() => setQueryState({ q: null }));
     expect(hookStatus).queryStateEquals({ q: null });
+});
+
+test('useUrlQueryState should support repeated keys as arrays', () => {
+    navigation.search = '?a=1&a=2&b=x';
+    const hookStatus = renderUrlQueryStateHook({});
+    const setQueryState = (nextState: {}): void => hookStatus.result.current[1](nextState);
+    expect(hookStatus).queryStateEquals({ a: ['1', '2'], b: 'x' });
+    // Default encoder calls toString() so arrays are comma separated when set
+    act(() => setQueryState({ a: ['3', '1', '2'] }));
+    expect(navigation.search).toBe('a=3%2C1%2C2');
+    expect(hookStatus).queryStateEquals({ a: '3,1,2' });
+    act(() => setQueryState({}));
+    expect(navigation.search).toBe('');
+    expect(hookStatus).queryStateEquals({});
+});
+
+test('useUrlQueryState should encode and decode special characters', () => {
+    navigation.search = '?q=hello+world&r=a%26b%3Dc&s=%F0%9F%A6%84&t=100%';
+    const hookStatus = renderUrlQueryStateHook({});
+    const setQueryState = (nextState: {}): void => hookStatus.result.current[1](nextState);
+    expect(hookStatus).queryStateEquals({ q: 'hello world', r: 'a&b=c', s: '🦄', t: '100%' });
+    act(() => setQueryState({ q: 'a+b c', 'key with space': "!'()*", u: 'é/?#' }));
+    expect(navigation.search).toBe(
+        'key%20with%20space=%21%27%28%29%2A&q=a%2Bb%20c&u=%C3%A9%2F%3F%23'
+    );
+    expect(hookStatus).queryStateEquals({ q: 'a+b c', 'key with space': "!'()*", u: 'é/?#' });
+});
+
+test('useUrlQueryState should handle keys without values', () => {
+    navigation.search = '?a&b=';
+    const hookStatus = renderUrlQueryStateHook({ c: 'x' });
+    expect(hookStatus).queryStateEquals({ a: null, b: '', c: 'x' });
+    expect(navigation.search).toBe('a&b=&c=x');
+});
+
+test('useUrlQueryState should sort keys in URL', () => {
+    navigation.search = '?z=1&a=2';
+    const hookStatus = renderUrlQueryStateHook({ m: '3' });
+    expect(hookStatus).queryStateEquals({ a: '2', m: '3', z: '1' });
+    expect(navigation.search).toBe('a=2&m=3&z=1');
 });
 
 test('useUrlQueryState should support prefixed keys', () => {

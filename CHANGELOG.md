@@ -1,6 +1,25 @@
 # Changelog
 
 
+## [Unreleased]
+
+### Added
+
+* `@prestojs/util` now exports `parseQueryString`, `stringifyQueryString` and `extractQueryString`.
+
+### Changed
+
+* Removed the `query-string` dependency from `@prestojs/util`, `@prestojs/routing` and `@prestojs/rest`. Query strings are
+  now handled by the new helpers in `@prestojs/util`, which match the previous behaviour (keys sorted, arrays as repeated
+  keys, `null` as a bare key, strict encoding) with two exceptions:
+  * Empty segments (eg. `?a=1&&b=2`) are now ignored. Previously they produced an empty string key.
+  * Malformed percent encoding no longer drops valid characters in the same value.
+* `@prestojs/routing` now has a peer dependency on `@prestojs/util`.
+* `@prestojs/util` now declares its existing `react` peer dependency.
+* Removed the unused `qs` dependency from `@prestojs/util`.
+* Upgraded `path-to-regexp` to `^6.3.0` (fixes CVE-2024-45296), `use-sync-external-store` to `^1.4.0` (supports React 19)
+  and `lodash` to `^4.17.21`.
+
 ## [0.0.37] - 2024-11-25
 
 ### Fixed

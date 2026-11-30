@@ -16,9 +16,11 @@ export { default as CursorPaginator } from './pagination/CursorPaginator';
 export { default as Paginator } from './pagination/Paginator';
 export { getNodeLabel, isTextLabeled, isLabeled, isNodeLabeled, getTextLabel } from './Labeled';
 export { parseTime, formatTime, InvalidTimeError } from './time';
+export { parseQueryString, stringifyQueryString, extractQueryString } from './queryString';
 
 import type { Id, Identifiable } from './identifiable';
 import type { NodeLabeled, TextLabeled } from './Labeled';
+import type { ParsedQuery } from './queryString';
 import type { CursorPaginationState } from './pagination/CursorPaginator';
 import type { PaginatorState } from './pagination/InferredPaginator';
 import type { LimitOffsetPaginationState } from './pagination/LimitOffsetPaginator';
@@ -54,6 +56,7 @@ export type {
     PaginatorInterface,
     PaginatorInterfaceClass,
     PaginatorState,
+    ParsedQuery,
     TextLabeled,
     UseAsyncListingProps,
     UseAsyncListingReturn,
