@@ -213,6 +213,22 @@ test.each`
     });
     expect(state).toEqual({ previousCursor: 'b', results: [], nextCursor: 'a', pageSize: 5 });
 
+    // Cursors are typically base64 encoded so will contain percent encoded characters
+    state = paginatorClass.getPaginationState({
+        ...defaultOptions,
+        decodedBody: {
+            results: [],
+            previous:
+                'http://localhost/api/items/?cursor=cj0xJnA9MjAyMC0wMS0wMSsxMCUzQTAw&page_size=5#ignored',
+            next: 'http://localhost/api/items/?page_size=5&cursor=cD0yMDIw%2B%2F%3D%3D',
+        },
+    });
+    expect(state).toEqual({
+        previousCursor: 'cj0xJnA9MjAyMC0wMS0wMSsxMCUzQTAw',
+        results: [],
+        nextCursor: 'cD0yMDIw+/==',
+    });
+
     state = paginatorClass.getPaginationState({
         ...defaultOptions,
         decodedBody: {

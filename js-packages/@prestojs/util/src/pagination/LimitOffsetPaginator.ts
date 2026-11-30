@@ -1,4 +1,4 @@
-import qs from 'query-string';
+import { extractQueryString, parseQueryString } from '../queryString';
 import Paginator, { PaginationRequestDetails, PaginatorRequestOptions } from './Paginator';
 
 export type LimitOffsetPaginationState = {
@@ -320,8 +320,8 @@ export default class LimitOffsetPaginator extends Paginator<
             // There should be a count or total as well - otherwise it's probably CursorPaginator
             ('count' in decodedBody || 'total' in decodedBody)
         ) {
-            const parsedParams = qs.parse(
-                qs.extract(decodedBody.previous || decodedBody.next || '')
+            const parsedParams = parseQueryString(
+                extractQueryString(decodedBody.previous || decodedBody.next || '')
             );
             // Only infer LimitOffsetPaginator if next/previous contain offset or limit query params. This is
             // to differentiate between PageNumberPaginator which has the same structure. Note that this means

@@ -1,5 +1,5 @@
 import { compile, Key, PathFunction, pathToRegexp } from 'path-to-regexp';
-import qs from 'query-string';
+import { stringifyQueryString } from '@prestojs/util';
 
 /**
  * @expandproperties
@@ -156,11 +156,10 @@ export default class UrlPattern {
         }
         let url = this.toPath(kwargs);
         if (query && Object.keys(query).length > 0) {
-            // TODO: Will need support to change how indices etc are done, eg.
-            // https://www.npmjs.com/package/query-string#arrayformat
-            // Default option does what we want currently
+            // TODO: Support configuring how arrays are encoded. stringifyQueryString encodes them as
+            // repeated keys (eg. a=1&a=2) which is what we want currently.
             // https://github.com/prestojs/prestojs/issues/61
-            url = `${url}?${qs.stringify(query)}`;
+            url = `${url}?${stringifyQueryString(query)}`;
         }
         if (baseUrl) {
             if (baseUrl[baseUrl.length - 1] === '/') {

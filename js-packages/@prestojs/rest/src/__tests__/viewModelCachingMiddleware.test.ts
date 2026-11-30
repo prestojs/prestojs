@@ -9,7 +9,7 @@ import {
 } from '@prestojs/viewmodel';
 import { FetchMock } from 'jest-fetch-mock';
 import { renderHook } from 'presto-testing-library';
-import qs from 'query-string';
+import { parseQueryString } from '@prestojs/util';
 import { useState } from 'react';
 import { act } from 'react-test-renderer';
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
@@ -319,7 +319,7 @@ test('object notation should work with pagination', async () => {
         ],
     });
     fetchMock.mockResponse(request => {
-        const query = qs.parse(request.url.split('?')[1] || '');
+        const query = parseQueryString(request.url.split('?')[1] || '');
         let { page = 1, pageSize = 2 } = query;
         page = Number(page);
         pageSize = Number(pageSize);

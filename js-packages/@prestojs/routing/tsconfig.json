@@ -6,7 +6,11 @@
     "outDir": "./build",
     "rootDir": "./src"
   },
-  "references": [],
+  "references": [
+    {
+      "path": "../util/tsconfig.json"
+    }
+  ],
 
   "include": ["src/**/*"],
   "exclude": ["*/__tests__/**/*"]

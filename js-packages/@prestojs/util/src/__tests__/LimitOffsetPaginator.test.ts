@@ -211,4 +211,32 @@ test.each`
         },
     });
     expect(state).toEqual({ limit: 5, total: 5, results: [1, 2, 3, 4, 5] });
+
+    state = paginatorClass.getPaginationState({
+        ...defaultOptions,
+        decodedBody: {
+            count: 20,
+            results: [],
+            next: 'http://localhost/api/items/?search=a%26b&offset=10&limit=5#hash',
+            previous: null,
+        },
+    });
+    expect(state).toEqual({ limit: 5, total: 20, results: [] });
+
+    // No limit or offset in query means it's not limit/offset pagination
+    state = paginatorClass.getPaginationState({
+        ...defaultOptions,
+        decodedBody: {
+            count: 20,
+            results: [],
+            next: 'http://localhost/api/items/?page=2#offset=5',
+            previous: null,
+        },
+    });
+    expect(state).toEqual(
+        paginatorClass === LimitOffsetPaginator
+            ? false
+            : // InferredPaginator falls back to PageNumberPaginator
+              { pageSize: 0, total: 20, results: [] }
+    );
 });

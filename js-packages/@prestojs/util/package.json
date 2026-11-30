@@ -18,14 +18,15 @@
     "dev": "yarn build:watch",
     "clean": "rm -rf ./build && rm -rf tsconfig.tsbuildinfo"
   },
-  "peerDependencies": {},
+  "peerDependencies": {
+    "react": ">= 16.12.0 < 19"
+  },
   "dependencies": {
-    "qs": "^6.9.4",
-    "lodash": "^4.17.15",
-    "shallowequal": "^1.1.0",
-    "query-string": "^6.13.1"
+    "lodash": "^4.17.21",
+    "shallowequal": "^1.1.0"
   },
   "devDependencies": {
+    "react": "^18.2.0",
     "typescript": "^4.5.4"
   }
 }

@@ -1,4 +1,4 @@
-import qs from 'query-string';
+import { extractQueryString, parseQueryString } from '../queryString';
 import Paginator, { PaginationRequestDetails, PaginatorRequestOptions } from './Paginator';
 
 export type CursorPaginationState = {
@@ -300,9 +300,11 @@ export default class CursorPaginator extends Paginator<
         if ('next' in decodedBody || 'previous' in decodedBody) {
             const state: Record<string, any> = {
                 results: decodedBody.results,
-                nextCursor: decodedBody.next ? qs.parse(qs.extract(decodedBody.next)).cursor : null,
+                nextCursor: decodedBody.next
+                    ? parseQueryString(extractQueryString(decodedBody.next)).cursor
+                    : null,
                 previousCursor: decodedBody.previous
-                    ? qs.parse(qs.extract(decodedBody.previous)).cursor
+                    ? parseQueryString(extractQueryString(decodedBody.previous)).cursor
                     : null,
             };
             if (decodedBody.pageSize) {
